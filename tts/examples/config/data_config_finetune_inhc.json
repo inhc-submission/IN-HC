@@ -1,0 +1,16 @@
+{
+    "train": [
+        {
+            "manifest_path": [
+                "data/finetune_inhc/tokens/train/data.lst"
+            ]
+        }
+    ],
+    "dev": [
+        {
+            "manifest_path": [
+                "data/finetune_inhc/tokens/dev/data.lst"
+            ]
+        }
+    ]
+}

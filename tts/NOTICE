@@ -1,0 +1,28 @@
+This directory contains a modified version of OmniVoice
+(https://github.com/k2-fsa/OmniVoice, commit 08be0b4), licensed under the Apache License 2.0
+(see LICENSE in this directory). Modifications by the IN-HC authors, 2026:
+
+Modified upstream files
+  omnivoice/models/omnivoice.py            per-codebook vocabularies (audio_codebook_sizes): ragged
+                                           embedding table and output head, per-codebook softmax,
+                                           loss, guidance, sampling and mask ids; loads an IN-HC
+                                           audio tokenizer when the checkpoint has hybridcodec.json
+  omnivoice/models/omnivoice_flashinfer.py the same, for the FlashInfer inference path
+  omnivoice/data/processor.py              trains on a prefix of the extracted codebooks
+  omnivoice/training/{builder,config,trainer}.py   per-codebook configuration and loss weights;
+                                           the `hybridcodec` setting, written to every checkpoint
+                                           as hybridcodec.json
+  omnivoice/cli/merge_lora.py              copies hybridcodec.json into the merged model
+  omnivoice/utils/lang_map.py              language ids for the Indian-language TTS data
+  pyproject.toml                           readme, description, extras
+
+Added files
+  omnivoice/utils/hybridcodec_tokenizer.py        IN-HC as an OmniVoice audio tokenizer
+  omnivoice/scripts/extract_hybridcodec_tokens.py IN-HC token extraction
+  omnivoice/scripts/make_utt2lang.py
+  omnivoice/eval/indic/*                          zero-shot TTS evaluation
+  examples/*                                      IN-HC-OmniVoice training, fine-tuning and evaluation
+  README_INHC.md, NOTICE
+
+Removed: the upstream README.md, docs/, tests, example recipes, Higgs Audio v2 token extraction
+scripts and upstream evaluation scripts.

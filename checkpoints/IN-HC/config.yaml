@@ -1,0 +1,19 @@
+# IN-HC: 24 kHz -> 25 Hz, 1 semantic codebook (16384) + 11 acoustic codebooks (1024)
+SAMPLE_RATE: 24000
+model:
+  _target_: hybridcodec.model_codec.HybridCodec
+  sample_rate: ${..SAMPLE_RATE}
+  encoder_rates: [4,5,6,8]
+  decoder_rates: [8,6,5,4]
+  n_codebooks: 12
+  quantizer_dropout: 1.0
+  codebook_size: 1024
+  semantic_codebook_size: 16384
+  distill_semantic_encoder: true
+  distill_semantic_decoder: true
+  distill_acoustic_encoder: true
+  distill_acoustic_decoder: true
+  is_causal: false
+discriminator:
+  _target_: hybridcodec.model_codec.Discriminator
+  sample_rate: ${..SAMPLE_RATE}

@@ -1,0 +1,47 @@
+# Shared trainer settings; inhc_train.yaml / inhc_finetune.yaml override them.
+exp_name: audio_codec_trainer
+batch_size: 24
+
+args:
+  exp_name: ${..exp_name}
+  log_level: DEBUG
+  seed: 43
+  resume: false
+  resume_type: resume        # resume (full training state) | finetune (weights only, step 0)
+  resume_from_ckpt_path: ""  # "" = the newest checkpoint in <log_dir>/<exp_name>/checkpoint
+
+cfg:
+  log_dir: ${machine.log_dir}
+  model: ${model.model}
+  discriminator_model: ${model.discriminator}
+  semantic_teacher:          # batched teacher features -> hidden state at `layer`
+    _target_: hybridcodec.semantic.build_teacher
+    name: ${semantic.name}
+    path: ${semantic.path}
+    layer: ${semantic.layer}
+  train:
+    gradient_accumulation_step: 1
+    find_unused_parameters: true
+    tracker: wandb
+    wandb_project: hybridcodec_24khz
+    max_epoch: 1000
+    save_checkpoint_stride:
+      - 5000
+    keep_last: [1]
+    optimizer:
+      _target_: torch.optim.AdamW
+      _partial_: true
+      lr: 1e-4
+      betas: [0.8, 0.9]
+    # The learning rate used: BaseTrainer.get_lr sets it every step (linear
+    # warm-up, then cosine decay from adamw.lr to min_lr at total_steps).
+    adamw:
+      lr: 1e-4
+    scheduler:
+      warmup_steps: 5000
+      total_steps: 1000000
+      min_lr: 5e-5
+trainer:
+  _target_: hybridcodec.model_codec.trainer.Trainer
+  cfg: ${..cfg}
+  args: ${..args}

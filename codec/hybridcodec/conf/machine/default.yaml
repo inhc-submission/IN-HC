@@ -1,0 +1,7 @@
+# Local paths. Relative paths are resolved against the directory you launch
+# from (run_train.sh launches from codec/).
+#   d2vaqc_path  the converted data2vec-AQC Large teacher: teacher/data2vec-aqc-large
+#                from the Hugging Face repo, or the output of convert_data2vec_aqc_to_hf.py
+#   log_dir      where checkpoints and logs are written
+d2vaqc_path: ${oc.env:D2VAQC_PATH,./data2vec-aqc-hf}
+log_dir: ${oc.env:LOG_DIR,./output_checkpoints}

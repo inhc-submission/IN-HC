@@ -1,0 +1,48 @@
+# Fine-tune the released IN-HC checkpoint on your own data.
+#
+#   DATA_DIR=<Kaldi data dir> INHC_CKPT=../checkpoints/IN-HC \
+#   D2VAQC_PATH=<teacher dir> GPUS=0 bash run_train.sh finetune
+#
+# DATA_DIR needs wav.scp plus either `segments` (long recordings) or `utt2dur`
+# (one utterance per file); see hybridcodec/conf/data/segments.yaml.
+# The generator starts from INHC_CKPT/model.safetensors. The released
+# checkpoint has no discriminator, so it starts from random weights unless
+# INHC_CKPT is a training checkpoint that also holds model_1.safetensors.
+# Training restarts at step 0 with a short warm-up and a lower learning rate.
+# Batch size: BATCH_SIZE=6 fits a 40 GB GPU; 24 needs ~125 GB (fp32).
+defaults:
+  - data: segments
+  - machine: default
+  - model: hybridcodec_25hz_16384_1024_12vq_SED_AED
+  - trainer: codec_model_trainer
+  - semantic: data2vec_aqc
+  - _self_
+hydra:
+  run:
+    dir: ${machine.log_dir}/${trainer.exp_name}
+
+trainer:
+  exp_name: ${oc.env:EXP_NAME,inhc_finetune}
+  batch_size: ${oc.decode:${oc.env:BATCH_SIZE,6}}
+  args:
+    resume: true
+    resume_type: finetune
+    resume_from_ckpt_path: ${oc.env:INHC_CKPT,../checkpoints/IN-HC}
+    reset_steps: true
+  cfg:
+    lambda_semantic_commitment_loss: 0.25
+    lambda_semantic_codebook_loss: 1.0
+    lambda_distill_loss: ${semantic.lambda_distill}
+    add_semantic_spec_loss: true
+    train:
+      max_steps: ${oc.decode:${oc.env:MAX_STEPS,20000}}
+      save_checkpoint_stride:
+        - 5000
+      keep_last: [-1]
+      disable_mixed_precision: true
+      adamw:
+        lr: 2e-5
+      scheduler:
+        warmup_steps: 1000
+        total_steps: ${..max_steps}
+        min_lr: 5e-6

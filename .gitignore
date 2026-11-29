@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Run outputs. Anchored to the repository root on purpose: an unanchored
+# `data/` would also hide the source packages tts/omnivoice/data/ and
+# codec/hybridcodec/conf/data/.
+/output_checkpoints/
+/wandb/
+/logs/
+/exp/
+/data/
+/download/
+/asr_models/
+/eval/test_sets/
+/eval/eval_lists_tts/
+
+# Weights are fetched, not committed -- except the released codec checkpoint,
+# which is stored with Git LFS (see .gitattributes).
+*.safetensors
+*.pt
+*.bin
+!/checkpoints/IN-HC/model.safetensors

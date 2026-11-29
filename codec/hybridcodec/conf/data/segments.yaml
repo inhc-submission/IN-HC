@@ -1,0 +1,41 @@
+# Any Kaldi-style data dir, read by segment (training and fine-tuning).
+#   DATA_DIR/wav.scp   <recording-id> <path>   (no piped commands)
+#   DATA_DIR/segments  <utt-id> <recording-id> <start-s> <end-s>   for long recordings, or
+#   DATA_DIR/utt2dur   <utt-id> <seconds>   when every file is one utterance (utt-id == recording-id)
+# Audio of any sample rate is resampled on the fly to 24 kHz (codec) and 16 kHz
+# (teacher). The segment index is cached under DATA_DIR/.segment_index; build it
+# once before a multi-GPU launch with build_segment_index.py.
+data_dir: ${oc.env:DATA_DIR}
+
+# Optional node-local copy of long recordings (stage_local_audio.py; run_train.sh
+# runs it when LOCAL_AUDIO_MIRROR is set). Recordings found there are read
+# locally, everything else from its source path.
+local_staging:
+  mirror: ${oc.env:LOCAL_AUDIO_MIRROR,none}
+  min_recording_seconds: 60
+
+dataset:
+  _target_: hybridcodec.dataset.segment_dataset.SegmentDataset
+  data_dir: ${..data_dir}
+  segment_length: 76800       # 3.2 s x 24 kHz
+  codec_sample_rate: 24000
+  min_duration: 1.0           # shorter segments are dropped; kept ones under 3.2 s are zero-padded
+  max_duration: null
+  index_in_memory: true       # read the index into RAM once per rank; forked workers share it
+  local_mirror: ${..local_staging.mirror}
+  featurizer:
+    _target_: hybridcodec.semantic.build_featurizer
+    name: ${semantic.name}
+    path: ${semantic.path}
+
+dataloader:
+  _target_: hybridcodec.dataset.segment_dataset.build_dataloader
+  dataset: ${..dataset}
+  batch_size: ${trainer.batch_size}
+  sampling: duration          # P(segment) proportional to its duration
+  num_samples: null           # per rank per epoch; null = segments / world size
+  seed: 0
+  num_workers: 8
+  prefetch_factor: 4
+  pin_memory: false
+  drop_last: true

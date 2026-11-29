@@ -1,0 +1,26 @@
+# build / packaging
+dist
+*.whl
+*.egg-info
+
+# weights: fetched or produced by training, never committed here
+*.safetensors
+data2vec-aqc-hf
+eval_models
+
+# training and evaluation outputs
+output_checkpoints
+wandb
+inference_audios
+benchmark_results_*.log
+results
+outputs
+multirun
+logs
+*.wav
+
+# misc
+.DS_Store
+__pycache__
+.ipynb_checkpoints
+.venv

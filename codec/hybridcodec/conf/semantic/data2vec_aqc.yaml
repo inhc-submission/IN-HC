@@ -1,0 +1,9 @@
+# data2vec-AQC Large (Lodagala et al., 2023), IN-HC's distillation teacher.
+# Only training needs it; encoding and decoding do not. Its AQC parts are
+# training-only heads, so it loads as a plain HF Data2VecAudioModel once
+# converted (convert_data2vec_aqc_to_hf.py), or use the converted copy in the
+# Hugging Face model repo (teacher/data2vec-aqc-large).
+name: data2vec_aqc
+path: ${machine.d2vaqc_path}
+layer: 17          # output of the 17th transformer block (HF hidden_states[17])
+lambda_distill: 32.0
